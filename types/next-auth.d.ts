@@ -17,12 +17,13 @@ declare module "next-auth" {
     id: string
     email: string | null
     name: string | null
-    avatar: string | null
+    image: string | null
     password?: string | null
     level: number
     exp: number
     planetId: string | null
     createdAt: Date
+    emailVerified?: Date | null
   }
 }
 
@@ -32,5 +33,6 @@ declare module "next-auth/jwt" {
     level: number
     exp: number
     planetId?: string | null
+    picture?: string | null
   }
 }

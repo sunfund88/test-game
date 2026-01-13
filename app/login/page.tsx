@@ -84,7 +84,7 @@ export default function LoginPage() {
         {/* Social Login */}
         <div className="flex flex-col gap-3">
           <button
-            onClick={() => signIn("google")}
+            onClick={() => signIn("google", { callbackUrl: "/" })}
             type="button"
             className="flex items-center justify-center gap-3 px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-gray-700"
           >
@@ -98,7 +98,7 @@ export default function LoginPage() {
           </button>
 
           <button
-            onClick={() => signIn("facebook")}
+            onClick={() => signIn("facebook", { callbackUrl: "/" })}
             type="button"
             className="flex items-center justify-center gap-3 px-4 py-3 bg-[#1877F2] text-white rounded-lg hover:bg-[#166FE5] transition"
           >
@@ -109,7 +109,7 @@ export default function LoginPage() {
           </button>
 
           <button
-            onClick={() => signIn("line")}
+            onClick={() => signIn("line", { callbackUrl: "/" })}
             type="button"
             className="flex items-center justify-center gap-3 px-4 py-3 bg-[#06C755] text-white rounded-lg hover:bg-[#05b04d] transition"
           >

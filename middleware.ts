@@ -14,8 +14,9 @@ export function middleware(request: NextRequest) {
   }
 
   // Check auth token จาก cookie
-  const token = request.cookies.get('authjs.session-token') || 
-                request.cookies.get('__Secure-authjs.session-token')
+  // Cookie name depends on environment: next-auth.session-token (dev) or __Secure-next-auth.session-token (prod)
+  const token = request.cookies.get('next-auth.session-token') ||
+                request.cookies.get('__Secure-next-auth.session-token')
 
   if (!token) {
     return NextResponse.redirect(new URL('/login', request.url))

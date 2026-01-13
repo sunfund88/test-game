@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs"
 import { registerSchema, loginSchema } from "@/lib/validations/auth"
 import { rateLimit } from "@/lib/ratelimit"
 import { headers } from "next/headers"
+import { revalidatePath } from "next/cache"
 
 // Helper function to get client IP
 async function getClientIP() {
@@ -141,4 +142,46 @@ export async function login(prevState: any, formData: FormData) {
 // Logout action
 export async function logout() {
   await signOut({ redirectTo: "/login" })
+}
+
+// Update user image action
+export async function updateUserImage(
+  prevState: { error?: string; success?: string } | null,
+  formData: FormData
+) {
+  const image = formData.get("image") as string
+
+  console.log("updateUserImage called with image:", image)
+
+  if (!image) {
+    return { error: "Image is required" }
+  }
+
+  // Get the current user ID from session
+  const { auth } = await import("@/auth")
+  const currentSession = await auth()
+
+  if (!currentSession?.user?.id) {
+    return { error: "Unauthorized" }
+  }
+
+  try {
+    console.log("Updating user image:", {
+      userId: currentSession.user.id,
+      image: image,
+    })
+    await prisma.user.update({
+      where: { id: currentSession.user.id },
+      data: { image } as any,
+    })
+    
+    // Revalidate the settings page to clear cache
+    revalidatePath("/settings")
+    
+    console.log("User image updated successfully")
+    return { success: "Profile image updated successfully" }
+  } catch (error) {
+    console.error("Update image error:", error)
+    return { error: "Failed to update profile image" }
+  }
 }

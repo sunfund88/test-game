@@ -4,6 +4,12 @@ import { logout } from "@/app/actions/auth"
 export default async function Home() {
   const session = await auth()
 
+  // Debug logging to help troubleshoot session issues
+  console.log("=== Session Debug Info ===")
+  console.log("Session exists:", !!session)
+  console.log("User exists:", !!session?.user)
+  console.log("Session data:", JSON.stringify(session, null, 2))
+
   if (!session?.user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -28,9 +34,12 @@ export default async function Home() {
           <div className="flex justify-between h-16 items-center">
             <h1 className="text-xl font-bold text-gray-800">Web Game</h1>
             <div className="flex items-center gap-4">
-              <span className="text-gray-600">
+              <a
+                href="/settings"
+                className="text-gray-600 hover:text-gray-800 transition"
+              >
                 {session.user.name || session.user.email}
-              </span>
+              </a>
               <form action={logout}>
                 <button
                   type="submit"
