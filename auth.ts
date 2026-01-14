@@ -13,7 +13,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(prisma) as Adapter,
   session: {
     strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: 15 * 24 * 60 * 60, // 15 days
   },
   pages: {
     signIn: "/login",
@@ -49,9 +49,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        console.log("=== CREDENTIALS AUTHORIZE START ===")
-        console.log("Raw credentials:", credentials)
-        
         const parsedCredentials = z
           .object({
             email: z.string().email("Invalid email address"),
@@ -60,35 +57,24 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           .safeParse(credentials)
 
         if (!parsedCredentials.success) {
-          console.log("Validation failed:", parsedCredentials.error)
           return null
         }
 
         const { email, password } = parsedCredentials.data
-        console.log("Parsed email:", email)
-        console.log("Parsed password length:", password.length)
 
         const user = await prisma.user.findUnique({
           where: { email },
         })
 
-        console.log("Found user:", user ? { id: user.id, email: user.email, hasPassword: !!user.password } : "Not found")
-
         if (!user || !user.password) {
-          console.log("User not found or has no password")
           return null
         }
 
-        console.log("Comparing passwords...")
         const passwordsMatch = await bcrypt.compare(password, user.password)
-        console.log("Password match result:", passwordsMatch)
         
         if (!passwordsMatch) {
-          console.log("Passwords do not match")
           return null
         }
-        
-        console.log("=== CREDENTIALS AUTHORIZE SUCCESS ===")
 
         // Return user with all required properties including image
         return {
@@ -108,30 +94,22 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   ],
   callbacks: {
     async redirect({ url, baseUrl }) {
-      console.log("=== REDIRECT CALLBACK ===")
-      console.log("url:", url)
-      console.log("baseUrl:", baseUrl)
-
       const urlObj = new URL(url, baseUrl);
       const error = urlObj.searchParams.get("error");
 
       // ถ้ามี error ใน URL ไม่ว่าจะมาจากไหน ให้บังคับไปที่ /auth/error พร้อม error นั้น
       if (error) {
         const errorUrl = `${baseUrl}/auth/error?error=${error}`;
-        console.log("Error URL, returning:", errorUrl)
         return errorUrl;
       }
 
       // กรณีปกติ
       if (url.startsWith("/")) {
-        console.log("Relative URL, returning:", `${baseUrl}${url}`)
         return `${baseUrl}${url}`;
       }
       if (urlObj.origin === baseUrl) {
-        console.log("Same origin URL, returning:", url)
         return url;
       }
-      console.log("Default redirect, returning:", `${baseUrl}`)
       return `${baseUrl}`;
     },
     async signIn({ user, account, profile }) {
@@ -148,12 +126,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         // If account exists and belongs to a different user, return false to trigger error page
         if (existingAccount && existingAccount.userId !== user.id) {
-          console.log("Error: Account already linked to another user:", {
-            provider: account.provider,
-            providerAccountId: account.providerAccountId,
-            existingUserId: existingAccount.userId,
-            currentUserId: user.id,
-          })
           return false
         }
       }
@@ -233,22 +205,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // Try to get image from user object first, then from profile object
       const imageUrl = (profile as any)?.picture || (profile as any)?.image || user.image
       
-      console.log("signIn event - Account image save:", {
-        accountProvider: account?.provider,
-        accountProviderAccountId: account?.providerAccountId,
-        userImage: user.image,
-        profilePicture: (profile as any)?.picture,
-        profileImage: (profile as any)?.image,
-        finalImageUrl: imageUrl,
-      })
-      
       if (account && imageUrl) {
         try {
-          console.log("Updating account image:", {
-            provider: account.provider,
-            providerAccountId: account.providerAccountId,
-            image: imageUrl,
-          })
           // Use upsert to handle case where Account might not exist yet
           await prisma.account.upsert({
             where: {
@@ -275,7 +233,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               image: imageUrl,
             },
           })
-          console.log("Account image updated successfully")
         } catch (error) {
           console.error("Failed to update account image:", error)
         }

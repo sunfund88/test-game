@@ -120,20 +120,13 @@ export async function login(prevState: any, formData: FormData) {
   }
 
   try {
-    console.log("=== LOGIN ACTION START ===")
-    console.log("Email:", email)
-    console.log("Password length:", password.length)
-    
     const result = await signIn("credentials", {
       email,
       password,
       redirect: false,
     })
-
-    console.log("SignIn result:", result)
     
     if (result?.error) {
-      console.log("SignIn error:", result.error)
       // Log failed login attempt
       const user = await prisma.user.findUnique({ where: { email } })
       if (user) {
@@ -141,8 +134,6 @@ export async function login(prevState: any, formData: FormData) {
       }
       return { error: "Invalid credentials" }
     }
-    
-    console.log("=== LOGIN ACTION SUCCESS ===")
 
     // Log successful login
     const user = await prisma.user.findUnique({ where: { email } })
@@ -173,8 +164,6 @@ export async function updateUserImage(
 ) {
   const image = formData.get("image") as string
 
-  console.log("updateUserImage called with image:", image)
-
   if (!image) {
     return { error: "Image is required" }
   }
@@ -188,10 +177,6 @@ export async function updateUserImage(
   }
 
   try {
-    console.log("Updating user image:", {
-      userId: currentSession.user.id,
-      image: image,
-    })
     await prisma.user.update({
       where: { id: currentSession.user.id },
       data: { image } as any,
@@ -200,7 +185,6 @@ export async function updateUserImage(
     // Revalidate the settings page to clear cache
     revalidatePath("/settings")
     
-    console.log("User image updated successfully")
     return { success: "Profile image updated successfully" }
   } catch (error) {
     console.error("Update image error:", error)
