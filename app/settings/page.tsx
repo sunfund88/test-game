@@ -76,11 +76,11 @@ export default async function SettingsPage() {
                                 alt="Profile"
                                 className="w-24 h-24 rounded-full border-4 border-gray-100 object-cover group-hover:border-blue-400 transition-colors"
                             />
-                            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-black/30">
-                                <span className="text-white text-sm font-medium">Click to change</span>
-                            </div>
                         </div>
                         <div>
+
+                            <span className="font-mono text-sm text-gray-800">ID: {session.user.id}</span>
+
                             <p className="text-2xl font-bold text-gray-800">
                                 {session.user.name || "No Name"}
                             </p>
@@ -93,39 +93,6 @@ export default async function SettingsPage() {
                         accountImages={accountImages}
                         currentImage={session.user.image}
                     />
-                    <div className="border-t pt-6 mt-6">
-                        <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">
-                            Account Details
-                        </h3>
-                        <div className="space-y-3 text-sm">
-                            <div className="flex justify-between py-2 border-b border-gray-100">
-                                <span className="text-gray-500">User ID</span>
-                                <span className="font-mono text-gray-800">{session.user.id}</span>
-                            </div>
-                            <div className="flex justify-between py-2 border-b border-gray-100">
-                                <span className="text-gray-500">Email</span>
-                                <span className="text-gray-800">
-                                    {session.user.email || "N/A"}
-                                </span>
-                            </div>
-                            <div className="flex justify-between py-2 border-b border-gray-100">
-                                <span className="text-gray-500">Name</span>
-                                <span className="text-gray-800">
-                                    {session.user.name || "N/A"}
-                                </span>
-                            </div>
-                            <div className="flex justify-between py-2">
-                                <span className="text-gray-500">Account Created</span>
-                                <span className="text-gray-800">
-                                    {new Date().toLocaleDateString("th-TH", {
-                                        year: "numeric",
-                                        month: "long",
-                                        day: "numeric",
-                                    })}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
                 {/* Social Link Panel */}
