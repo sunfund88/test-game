@@ -17,6 +17,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   pages: {
     signIn: "/login",
+    error: "/auth/error",
   },
   cookies: {
     sessionToken: {
@@ -107,16 +108,56 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   ],
   callbacks: {
     async redirect({ url, baseUrl }) {
-      // If the URL is relative, prepend the base URL
+      console.log("=== REDIRECT CALLBACK ===")
+      console.log("url:", url)
+      console.log("baseUrl:", baseUrl)
+
+      const urlObj = new URL(url, baseUrl);
+      const error = urlObj.searchParams.get("error");
+
+      // ถ้ามี error ใน URL ไม่ว่าจะมาจากไหน ให้บังคับไปที่ /auth/error พร้อม error นั้น
+      if (error) {
+        const errorUrl = `${baseUrl}/auth/error?error=${error}`;
+        console.log("Error URL, returning:", errorUrl)
+        return errorUrl;
+      }
+
+      // กรณีปกติ
       if (url.startsWith("/")) {
-        return `${baseUrl}${url}`
+        console.log("Relative URL, returning:", `${baseUrl}${url}`)
+        return `${baseUrl}${url}`;
       }
-      // If the URL is on the same origin, allow it
-      else if (new URL(url).origin === baseUrl) {
-        return url
+      if (urlObj.origin === baseUrl) {
+        console.log("Same origin URL, returning:", url)
+        return url;
       }
-      // Otherwise, redirect to the home page after successful login
-      return baseUrl
+      console.log("Default redirect, returning:", `${baseUrl}`)
+      return `${baseUrl}`;
+    },
+    async signIn({ user, account, profile }) {
+      // Check if this social account is already linked to another user
+      if (account) {
+        const existingAccount = await prisma.account.findUnique({
+          where: {
+            provider_providerAccountId: {
+              provider: account.provider,
+              providerAccountId: account.providerAccountId,
+            },
+          },
+        })
+
+        // If account exists and belongs to a different user, return false to trigger error page
+        if (existingAccount && existingAccount.userId !== user.id) {
+          console.log("Error: Account already linked to another user:", {
+            provider: account.provider,
+            providerAccountId: account.providerAccountId,
+            existingUserId: existingAccount.userId,
+            currentUserId: user.id,
+          })
+          return false
+        }
+      }
+      return true
     },
     async jwt({ token, user, account, profile }) {
       // When user signs in (first time or returning), add user data to token

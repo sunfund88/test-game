@@ -1,31 +1,34 @@
-// middleware.ts - ใช้วิธีนี้แทน
+// middleware.ts
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl
-
-  // Always allow API routes
-  if (pathname.startsWith('/api')) {
-    return NextResponse.next()
-  }
-
-  // Check auth token จาก cookie
-  // Cookie name depends on environment: next-auth.session-token (dev) or __Secure-next-auth.session-token (prod)
+  const { pathname, searchParams } = request.nextUrl
   const token = request.cookies.get('next-auth.session-token') ||
                 request.cookies.get('__Secure-next-auth.session-token')
 
-  // Redirect logged-in users from root to /main
-  if (pathname === '/' && token) {
-    return NextResponse.redirect(new URL('/main', request.url))
+  // ✅ 1. อนุญาตเฉพาะ API ของ NextAuth และหน้า Error
+  if (pathname.startsWith('/api/auth') || pathname.startsWith('/auth/error')) {
+    return NextResponse.next()
   }
 
-  // Redirect logged-in users from login/register to /main
-  if ((pathname === '/login' || pathname === '/register') && token) {
-    return NextResponse.redirect(new URL('/main', request.url))
+  // ✅ 2. กรณีพิเศษที่คุณถาม: ถ้าโดนดีดไปหน้า /login แต่มี error ให้ชิงส่งไป /settings
+  if (pathname === '/login' && token && searchParams.has('error')) {
+    const error = searchParams.get('error')
+    const redirectUrl = new URL('/settings', request.url)
+    redirectUrl.searchParams.set('error', error as string)
+    return NextResponse.redirect(redirectUrl)
   }
 
-  // Redirect non-logged-in users from protected routes to login
+  // 3. กฎเดิมของคุณ: กันคนล็อกอินแล้วเข้าหน้า Login/Register
+  if ((pathname === '/' || pathname === '/login' || pathname === '/register') && token) {
+    // ถ้าไม่มี error parameter ถึงจะดีดไป /main
+    if (!searchParams.has('error')) {
+      return NextResponse.redirect(new URL('/main', request.url))
+    }
+  }
+
+  // 4. ปกป้อง API อื่นๆ และหน้าอื่นๆ (ถ้าไม่มี Token ให้ดีดไป Login)
   if (!token && !pathname.startsWith('/login') && !pathname.startsWith('/register') && pathname !== '/') {
     return NextResponse.redirect(new URL('/login', request.url))
   }
