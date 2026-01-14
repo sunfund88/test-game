@@ -54,7 +54,7 @@ export function SocialConnectPanel({ linkedProviders: initialLinkedProviders = [
     <div className="bg-white dark:bg-slate-800 shadow rounded-lg p-6 border border-gray-200 dark:border-slate-700">
       <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Linked Accounts</h2>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-        เชื่อมต่อโซเชียลเพื่อให้คุณสามารถเข้าสู่ระบบได้หลายช่องทาง
+        Connect social accounts to enable multiple login methods
       </p>
 
       <div className="space-y-3">
@@ -118,8 +118,8 @@ export function SocialConnectPanel({ linkedProviders: initialLinkedProviders = [
       <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
         <h3 className="text-sm font-semibold text-blue-800 dark:text-blue-400 mb-2">💡 Tips</h3>
         <p className="text-xs text-blue-700 dark:text-blue-300">
-          หากต้องการเชื่อมต่อบัญชีโซเชียลเพิ่มเติม ให้ล็อกอินด้วยบัญชีหลักของคุณก่อน
-          จากนั้นกดปุ่ม Connect บัญชีรองที่ต้องการเชื่อมต่อ
+          If you want to connect additional social accounts, log in with your primary account first,
+          then click the Connect button for the secondary account you want to link
         </p>
       </div>
     </div>
