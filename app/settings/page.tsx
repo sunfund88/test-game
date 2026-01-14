@@ -84,7 +84,7 @@ export default async function SettingsPage() {
                         </div>
                         <div>
 
-                            <span className="font-mono text-sm text-gray-800 dark:text-white">ID: {session.user.id}</span>
+                            <span className="font-mono text-sm text-gray-400 dark:text-white">ID:{session.user.id}</span>
 
                             <p className="text-2xl font-bold text-gray-800 dark:text-white">
                                 {session.user.name || "No Name"}
