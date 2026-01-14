@@ -7,6 +7,7 @@ import { registerSchema, loginSchema } from "@/lib/validations/auth"
 import { rateLimit } from "@/lib/ratelimit"
 import { headers } from "next/headers"
 import { revalidatePath } from "next/cache"
+import { redirect } from "next/navigation"
 
 // Helper function to get client IP
 async function getClientIP() {
@@ -41,7 +42,9 @@ async function createAuditLog(
 // Register action
 export async function register(prevState: any, formData: FormData) {
   const email = formData.get("email") as string
+  const username = formData.get("username") as string
   const validatedFields = registerSchema.safeParse({
+    username,
     email,
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
@@ -51,7 +54,7 @@ export async function register(prevState: any, formData: FormData) {
     return { error: "Invalid fields", errors: validatedFields.error.flatten().fieldErrors }
   }
 
-  const { password } = validatedFields.data
+  const { password, username: validUsername } = validatedFields.data
 
   // Rate limiting
   const rateLimitResult = await rateLimit(`register:${email}`, 3, 60000) // 3 attempts per minute
@@ -59,10 +62,16 @@ export async function register(prevState: any, formData: FormData) {
     return { error: "Too many registration attempts. Please try again later." }
   }
 
-  // Check if user already exists
-  const existingUser = await prisma.user.findUnique({ where: { email } })
-  if (existingUser) {
+  // Check if user already exists by email
+  const existingUserByEmail = await prisma.user.findUnique({ where: { email } })
+  if (existingUserByEmail) {
     return { error: "Email already exists" }
+  }
+
+  // Check if username already exists
+  const existingUserByName = await prisma.user.findFirst({ where: { name: validUsername } })
+  if (existingUserByName) {
+    return { error: "Username already exists" }
   }
 
   // Hash password with bcrypt (12 rounds)
@@ -72,6 +81,7 @@ export async function register(prevState: any, formData: FormData) {
   try {
     const user = await prisma.user.create({
       data: {
+        name: validUsername,
         email,
         password: hashedPassword,
         level: 1,
@@ -110,14 +120,20 @@ export async function login(prevState: any, formData: FormData) {
   }
 
   try {
+    console.log("=== LOGIN ACTION START ===")
+    console.log("Email:", email)
+    console.log("Password length:", password.length)
+    
     const result = await signIn("credentials", {
       email,
       password,
-      redirectTo: "/",
       redirect: false,
     })
 
+    console.log("SignIn result:", result)
+    
     if (result?.error) {
+      console.log("SignIn error:", result.error)
       // Log failed login attempt
       const user = await prisma.user.findUnique({ where: { email } })
       if (user) {
@@ -125,6 +141,8 @@ export async function login(prevState: any, formData: FormData) {
       }
       return { error: "Invalid credentials" }
     }
+    
+    console.log("=== LOGIN ACTION SUCCESS ===")
 
     // Log successful login
     const user = await prisma.user.findUnique({ where: { email } })
@@ -132,8 +150,12 @@ export async function login(prevState: any, formData: FormData) {
       await createAuditLog(user.id, "LOGIN")
     }
 
-    return { success: "Login successful" }
-  } catch (error) {
+    redirect("/main")
+  } catch (error: any) {
+    // Re-throw NEXT_REDIRECT errors (they are not real errors)
+    if (error?.digest?.startsWith("NEXT_REDIRECT")) {
+      throw error
+    }
     console.error("Login error:", error)
     return { error: "Invalid credentials" }
   }

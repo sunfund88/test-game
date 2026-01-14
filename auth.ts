@@ -48,6 +48,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
+        console.log("=== CREDENTIALS AUTHORIZE START ===")
+        console.log("Raw credentials:", credentials)
+        
         const parsedCredentials = z
           .object({
             email: z.string().email("Invalid email address"),
@@ -56,23 +59,35 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           .safeParse(credentials)
 
         if (!parsedCredentials.success) {
+          console.log("Validation failed:", parsedCredentials.error)
           return null
         }
 
         const { email, password } = parsedCredentials.data
+        console.log("Parsed email:", email)
+        console.log("Parsed password length:", password.length)
 
         const user = await prisma.user.findUnique({
           where: { email },
         })
 
+        console.log("Found user:", user ? { id: user.id, email: user.email, hasPassword: !!user.password } : "Not found")
+
         if (!user || !user.password) {
+          console.log("User not found or has no password")
           return null
         }
 
+        console.log("Comparing passwords...")
         const passwordsMatch = await bcrypt.compare(password, user.password)
+        console.log("Password match result:", passwordsMatch)
+        
         if (!passwordsMatch) {
+          console.log("Passwords do not match")
           return null
         }
+        
+        console.log("=== CREDENTIALS AUTHORIZE SUCCESS ===")
 
         // Return user with all required properties including image
         return {

@@ -5,11 +5,8 @@ import type { NextRequest } from 'next/server'
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Public routes ที่ไม่ต้อง auth
-  const publicRoutes = ['/login', '/register', '/api']
-  const isPublicRoute = publicRoutes.some(route => pathname.startsWith(route))
-
-  if (isPublicRoute) {
+  // Always allow API routes
+  if (pathname.startsWith('/api')) {
     return NextResponse.next()
   }
 
@@ -18,7 +15,18 @@ export function middleware(request: NextRequest) {
   const token = request.cookies.get('next-auth.session-token') ||
                 request.cookies.get('__Secure-next-auth.session-token')
 
-  if (!token) {
+  // Redirect logged-in users from root to /main
+  if (pathname === '/' && token) {
+    return NextResponse.redirect(new URL('/main', request.url))
+  }
+
+  // Redirect logged-in users from login/register to /main
+  if ((pathname === '/login' || pathname === '/register') && token) {
+    return NextResponse.redirect(new URL('/main', request.url))
+  }
+
+  // Redirect non-logged-in users from protected routes to login
+  if (!token && !pathname.startsWith('/login') && !pathname.startsWith('/register') && pathname !== '/') {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 

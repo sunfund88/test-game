@@ -30,6 +30,23 @@ export default function RegisterPage() {
 
                 <form action={formAction} className="flex flex-col gap-4">
                     <div>
+                        <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">
+                            Username
+                        </label>
+                        <input
+                            id="username"
+                            name="username"
+                            type="text"
+                            required
+                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition font-semibold text-gray-700"
+                            placeholder="yourusername"
+                        />
+                        {state?.errors?.username && (
+                            <p className="text-red-500 text-sm mt-1">{state.errors.username[0]}</p>
+                        )}
+                    </div>
+
+                    <div>
                         <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
                             Email Address
                         </label>

@@ -1,32 +1,4 @@
-import { auth } from "@/auth"
-import { logout } from "@/app/actions/auth"
-
-export default async function Home() {
-  const session = await auth()
-
-  // Debug logging to help troubleshoot session issues
-  console.log("=== Session Debug Info ===")
-  console.log("Session exists:", !!session)
-  console.log("User exists:", !!session?.user)
-  console.log("Session data:", JSON.stringify(session, null, 2))
-
-  if (!session?.user) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">Welcome to the Game</h1>
-          <p className="text-gray-600 mb-6">Please sign in to continue your adventure</p>
-          <a
-            href="/login"
-            className="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-medium"
-          >
-            Sign In
-          </a>
-        </div>
-      </div>
-    )
-  }
-
+export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <nav className="bg-white shadow-sm">
@@ -35,63 +7,79 @@ export default async function Home() {
             <h1 className="text-xl font-bold text-gray-800">Web Game</h1>
             <div className="flex items-center gap-4">
               <a
-                href="/settings"
+                href="/login"
                 className="text-gray-600 hover:text-gray-800 transition"
               >
-                {session.user.name || session.user.email}
+                Sign In
               </a>
-              <form action={logout}>
-                <button
-                  type="submit"
-                  className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition"
-                >
-                  Sign Out
-                </button>
-              </form>
+              <a
+                href="/register"
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+              >
+                Sign Up
+              </a>
             </div>
           </div>
         </div>
       </nav>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white rounded-lg shadow-xl p-8">
-          <h2 className="text-3xl font-bold text-gray-800 mb-6">
-            Welcome, {session.user.name || session.user.email}!
-          </h2>
+        <div className="text-center py-16">
+          <h1 className="text-5xl font-bold text-gray-800 mb-6">
+            Welcome to Web Game
+          </h1>
+          <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+            Embark on an exciting adventure through the cosmos. Create your account,
+            level up your character, and explore new planets!
+          </p>
+          <div className="flex justify-center gap-4">
+            <a
+              href="/register"
+              className="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition font-medium text-lg"
+            >
+              Get Started
+            </a>
+            <a
+              href="/login"
+              className="bg-white text-blue-600 px-8 py-3 rounded-lg hover:bg-gray-50 transition font-medium text-lg border border-blue-600"
+            >
+              Sign In
+            </a>
+          </div>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className="bg-blue-50 rounded-lg p-6 text-center">
-              <div className="text-4xl font-bold text-blue-600 mb-2">
-                {session.user.level}
-              </div>
-              <div className="text-gray-600">Level</div>
-            </div>
-
-            <div className="bg-green-50 rounded-lg p-6 text-center">
-              <div className="text-4xl font-bold text-green-600 mb-2">
-                {session.user.exp}
-              </div>
-              <div className="text-gray-600">Experience Points</div>
-            </div>
-
-            <div className="bg-purple-50 rounded-lg p-6 text-center">
-              <div className="text-4xl font-bold text-purple-600 mb-2">
-                {session.user.planetId || "None"}
-              </div>
-              <div className="text-gray-600">Current Planet</div>
-            </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
+          <div className="bg-white rounded-lg shadow-lg p-6">
+            <div className="text-4xl mb-4">🚀</div>
+            <h3 className="text-xl font-semibold text-gray-800 mb-2">Explore Planets</h3>
+            <p className="text-gray-600">
+              Discover new worlds and unlock unique adventures on each planet you visit.
+            </p>
           </div>
 
-          <div className="border-t pt-6">
-            <h3 className="text-xl font-semibold text-gray-800 mb-4">Account Details</h3>
-            <div className="space-y-2 text-gray-600">
-              <p><strong>User ID:</strong> {session.user.id}</p>
-              <p><strong>Email:</strong> {session.user.email || "N/A"}</p>
-              <p><strong>Name:</strong> {session.user.name || "N/A"}</p>
-            </div>
+          <div className="bg-white rounded-lg shadow-lg p-6">
+            <div className="text-4xl mb-4">⚔️</div>
+            <h3 className="text-xl font-semibold text-gray-800 mb-2">Level Up</h3>
+            <p className="text-gray-600">
+              Gain experience points through challenges and grow stronger with each level.
+            </p>
+          </div>
+
+          <div className="bg-white rounded-lg shadow-lg p-6">
+            <div className="text-4xl mb-4">🏆</div>
+            <h3 className="text-xl font-semibold text-gray-800 mb-2">Compete</h3>
+            <p className="text-gray-600">
+              Challenge other players and climb the leaderboards to prove your skills.
+            </p>
           </div>
         </div>
       </main>
+
+      <footer className="bg-white border-t mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-gray-600">
+          <p>&copy; 2026 Web Game. All rights reserved.</p>
+        </div>
+      </footer>
     </div>
   )
 }
