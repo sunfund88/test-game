@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma"
 import { SocialConnectPanel } from "@/components/SocialConnectPanel"
 import { ImageSelector } from "@/components/ImageSelector"
 import { ErrorDisplay } from "@/components/ErrorDisplay"
+import { ThemeToggle } from "@/components/ThemeToggle"
 
 export default async function SettingsPage() {
     const session = await auth()
@@ -37,23 +38,24 @@ export default async function SettingsPage() {
         }))
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-            <nav className="bg-white shadow-sm">
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800">
+            <nav className="bg-white dark:bg-slate-800 shadow-sm border-b border-gray-200 dark:border-slate-700">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex justify-between h-16 items-center">
                         <a
                             href="/"
-                            className="text-xl font-bold text-gray-800 hover:text-gray-600 transition"
+                            className="text-xl font-bold text-gray-800 dark:text-white hover:text-gray-600 dark:hover:text-gray-300 transition"
                         >
                             Web Game
                         </a>
                         <div className="flex items-center gap-4">
-                            <span className="text-gray-600">
+                            <ThemeToggle />
+                            <span className="text-gray-600 dark:text-gray-300">
                                 {session.user.name || session.user.email}
                             </span>
                             <a
                                 href="/"
-                                className="text-blue-600 hover:text-blue-700 font-medium"
+                                className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
                             >
                                 Back to Home
                             </a>
@@ -64,11 +66,11 @@ export default async function SettingsPage() {
 
             <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <ErrorDisplay />
-                <h1 className="text-3xl font-bold text-gray-800 mb-8">User Settings</h1>
+                <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-8">User Settings</h1>
 
                 {/* Profile Detail */}
-                <div className="bg-white shadow rounded-lg p-6 mb-6">
-                    <h2 className="text-xl font-semibold mb-6 text-gray-800">
+                <div className="bg-white dark:bg-slate-800 shadow rounded-lg p-6 mb-6 border border-gray-200 dark:border-slate-700">
+                    <h2 className="text-xl font-semibold mb-6 text-gray-800 dark:text-white">
                         Profile Information
                     </h2>
 
@@ -77,17 +79,17 @@ export default async function SettingsPage() {
                             <img
                                 src={session.user.image || "/default-avatar.png"}
                                 alt="Profile"
-                                className="w-24 h-24 rounded-full border-4 border-gray-100 object-cover group-hover:border-blue-400 transition-colors"
+                                className="w-24 h-24 rounded-full border-4 border-gray-100 dark:border-slate-600 object-cover group-hover:border-blue-400 transition-colors"
                             />
                         </div>
                         <div>
 
-                            <span className="font-mono text-sm text-gray-800">ID: {session.user.id}</span>
+                            <span className="font-mono text-sm text-gray-800 dark:text-white">ID: {session.user.id}</span>
 
-                            <p className="text-2xl font-bold text-gray-800">
+                            <p className="text-2xl font-bold text-gray-800 dark:text-white">
                                 {session.user.name || "No Name"}
                             </p>
-                            <p className="text-gray-500">{session.user.email || "No Email"}</p>
+                            <p className="text-gray-500 dark:text-gray-400">{session.user.email || "No Email"}</p>
                         </div>
                     </div>
 

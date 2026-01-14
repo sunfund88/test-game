@@ -6,6 +6,7 @@ import { useActionState } from "react"
 import { useFormStatus } from "react-dom"
 import { signIn } from "next-auth/react"
 import Link from "next/link"
+import { ThemeToggle } from "@/components/ThemeToggle"
 
 function SubmitButton() {
   const { pending } = useFormStatus()
@@ -25,15 +26,18 @@ export default function LoginPage() {
   const [state, formAction] = useActionState(login, null)
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center gap-6 p-4 bg-gradient-to-br from-blue-50 to-indigo-100">
-      <div className="w-full max-w-md bg-white rounded-lg shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-center text-gray-800 mb-2">Welcome</h1>
-        <p className="text-center text-gray-600 mb-6">Sign in to access your account</p>
+    <div className="min-h-screen flex flex-col justify-center items-center gap-6 p-4 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800">
+      <div className="w-full max-w-md bg-white dark:bg-slate-800 rounded-lg shadow-xl p-8">
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-white">Welcome</h1>
+          <ThemeToggle />
+        </div>
+        <p className="text-center text-gray-600 dark:text-gray-300 mb-6">Sign in to access your account</p>
 
         {/* Email/Password Login */}
         <form action={formAction} className="flex flex-col gap-4">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Email Address
             </label>
             <input
@@ -41,7 +45,7 @@ export default function LoginPage() {
               name="email"
               type="email"
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition font-semibold text-gray-700"
+              className="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition font-semibold text-gray-700 dark:text-gray-200 dark:bg-slate-700"
               placeholder="you@example.com"
             />
             {state?.errors?.email && (
@@ -50,7 +54,7 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Password
             </label>
             <input
@@ -58,7 +62,7 @@ export default function LoginPage() {
               name="password"
               type="password"
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition font-semibold text-gray-700"
+              className="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition font-semibold text-gray-700 dark:text-gray-200 dark:bg-slate-700"
               placeholder="•••••••"
             />
             {state?.errors?.password && (
@@ -67,7 +71,7 @@ export default function LoginPage() {
           </div>
 
           {state?.error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-lg">
               {state.error}
             </div>
           )}
@@ -77,9 +81,9 @@ export default function LoginPage() {
 
         {/* Divider */}
         <div className="flex items-center gap-4 my-6">
-          <div className="flex-1 h-px bg-gray-300"></div>
-          <span className="text-gray-500 text-sm">OR</span>
-          <div className="flex-1 h-px bg-gray-300"></div>
+          <div className="flex-1 h-px bg-gray-300 dark:bg-slate-600"></div>
+          <span className="text-gray-500 dark:text-gray-400 text-sm">OR</span>
+          <div className="flex-1 h-px bg-gray-300 dark:bg-slate-600"></div>
         </div>
 
         {/* Social Login */}
@@ -87,7 +91,7 @@ export default function LoginPage() {
           <button
             onClick={() => signIn("google", { callbackUrl: "/main" })}
             type="button"
-            className="flex items-center justify-center gap-3 px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-gray-700"
+            className="flex items-center justify-center gap-3 px-4 py-3 border border-gray-300 dark:border-slate-600 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition text-gray-700 dark:text-gray-200"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -121,9 +125,9 @@ export default function LoginPage() {
           </button>
         </div>
 
-        <div className="mt-6 text-center text-sm text-gray-600">
+        <div className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
           Don't have an account?{" "}
-          <Link href="/register" className="text-blue-600 hover:underline font-medium" suppressHydrationWarning>
+          <Link href="/register" className="text-blue-600 dark:text-blue-400 hover:underline font-medium" suppressHydrationWarning>
             Create account
           </Link>
         </div>

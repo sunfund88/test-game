@@ -29,8 +29,8 @@ export function ImageSelector({ accountImages, currentImage }: ImageSelectorProp
     }
 
     return (
-        <div className="border-t pt-6 mt-6">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">
+        <div className="border-t border-gray-200 dark:border-slate-700 pt-6 mt-6">
+            <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">
                 Select Profile Image from Linked Accounts
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
@@ -46,11 +46,11 @@ export function ImageSelector({ accountImages, currentImage }: ImageSelectorProp
                                 src={accountImage.image}
                                 alt={`${accountImage.provider} profile`}
                                 className={`w-16 h-16 rounded-full object-cover border-2 transition-all ${currentImage === accountImage.image
-                                    ? "border-blue-500 ring-2 ring-blue-300"
-                                    : "border-gray-200 group-hover:border-blue-300"
+                                    ? "border-blue-500 ring-2 ring-blue-300 dark:ring-blue-600"
+                                    : "border-gray-200 dark:border-slate-600 group-hover:border-blue-300 dark:group-hover:border-blue-500"
                                     }`}
                             />
-                            <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 bg-gray-800 dark:bg-slate-700 text-white text-xs px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
                                 {accountImage.provider}
                             </div>
                             {currentImage === accountImage.image && (
@@ -63,10 +63,10 @@ export function ImageSelector({ accountImages, currentImage }: ImageSelectorProp
                 ))}
             </div>
             {state?.error && (
-                <p className="text-red-500 text-sm mt-2">{state.error}</p>
+                <p className="text-red-500 dark:text-red-400 text-sm mt-2">{state.error}</p>
             )}
             {state?.success && (
-                <p className="text-green-500 text-sm mt-2">{state.success}</p>
+                <p className="text-green-500 dark:text-green-400 text-sm mt-2">{state.success}</p>
             )}
         </div>
     )
