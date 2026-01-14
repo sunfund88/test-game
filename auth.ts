@@ -88,6 +88,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           planetId: user.planetId,
           createdAt: user.createdAt,
           emailVerified: (user as any).emailVerified || null,
+          role: user.role,
+          isActive: user.isActive,
         }
       },
     }),
@@ -139,6 +141,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.level = (user as any).level ?? 1
         token.exp = (user as any).exp ?? 0
         token.planetId = (user as any).planetId ?? null
+        token.role = (user as any).role ?? "USER"
+        token.isActive = (user as any).isActive ?? true
         // Store the image from OAuth provider
         token.picture = user.image || (profile as any)?.picture || (profile as any)?.image
       }
@@ -148,12 +152,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (account && token.id) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { level: true, exp: true, planetId: true, image: true }
+          select: { level: true, exp: true, planetId: true, image: true, role: true, isActive: true }
         })
         if (dbUser) {
           token.level = dbUser.level
           token.exp = dbUser.exp
           token.planetId = dbUser.planetId
+          token.role = dbUser.role
+          token.isActive = dbUser.isActive
           // Use DB image if exists, otherwise use the OAuth image
           if (dbUser.image) {
             token.picture = dbUser.image
@@ -169,6 +175,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.level = (token.level as number) ?? 1
         session.user.exp = (token.exp as number) ?? 0
         session.user.planetId = token.planetId as string | null
+        session.user.role = token.role as any
+        session.user.isActive = token.isActive as boolean
         // Set the user image from the token (OAuth image or DB image)
         session.user.image = (token.picture as string | undefined) || session.user.image
       }
@@ -177,10 +185,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (token.id) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { image: true }
+          select: { image: true, role: true, isActive: true }
         })
-        if (dbUser && dbUser.image) {
-          session.user.image = dbUser.image
+        if (dbUser) {
+          if (dbUser.image) {
+            session.user.image = dbUser.image
+          }
+          session.user.role = dbUser.role
+          session.user.isActive = dbUser.isActive
         }
       }
       
