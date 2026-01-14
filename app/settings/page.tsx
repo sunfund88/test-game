@@ -84,12 +84,6 @@ export default async function SettingsPage() {
                             <p className="text-2xl font-bold text-gray-800">
                                 {session.user.name || "No Name"}
                             </p>
-                            <a
-                                href="/settings/edit-name"
-                                className="text-blue-600 hover:text-blue-700 text-sm"
-                            >
-                                Edit
-                            </a>
                             <p className="text-gray-500">{session.user.email || "No Email"}</p>
                         </div>
                     </div>
