@@ -76,19 +76,20 @@ export default async function SettingsPage() {
                                 alt="Profile"
                                 className="w-24 h-24 rounded-full border-4 border-gray-100 object-cover group-hover:border-blue-400 transition-colors"
                             />
+                            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-black/30">
+                                <span className="text-white text-sm font-medium">Click to change</span>
+                            </div>
                         </div>
                         <div>
-                            <div className="flex items-center gap-2">
-                                <p className="text-2xl font-bold text-gray-800">
-                                    {session.user.name || "No Name"}
-                                </p>
-                                <a
-                                    href="/settings/edit-name"
-                                    className="text-blue-600 hover:text-blue-700 text-sm"
-                                >
-                                    Edit
-                                </a>
-                            </div>
+                            <p className="text-2xl font-bold text-gray-800">
+                                {session.user.name || "No Name"}
+                            </p>
+                            <a
+                                href="/settings/edit-name"
+                                className="text-blue-600 hover:text-blue-700 text-sm"
+                            >
+                                Edit
+                            </a>
                             <p className="text-gray-500">{session.user.email || "No Email"}</p>
                         </div>
                     </div>
