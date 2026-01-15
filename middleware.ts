@@ -8,7 +8,7 @@ export function middleware(request: NextRequest) {
                 request.cookies.get('__Secure-next-auth.session-token')
 
   // ✅ 1. อนุญาตเฉพาะ API ของ NextAuth และหน้า Error
-  if (pathname.startsWith('/api/auth') || pathname.startsWith('/auth/error')) {
+  if (pathname.startsWith('/api/auth') || (pathname.startsWith('/api/meta')) || pathname.startsWith('/auth/error')) {
     return NextResponse.next()
   }
 
