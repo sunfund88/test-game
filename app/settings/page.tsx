@@ -46,7 +46,7 @@ export default async function SettingsPage() {
                             href="/"
                             className="text-xl font-bold text-gray-800 dark:text-white hover:text-gray-600 dark:hover:text-gray-300 transition"
                         >
-                            Web Game
+                            New App
                         </a>
                         <div className="flex items-center gap-4">
                             <ThemeToggle />
