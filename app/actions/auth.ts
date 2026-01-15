@@ -84,8 +84,6 @@ export async function register(prevState: any, formData: FormData) {
         name: validUsername,
         email,
         password: hashedPassword,
-        level: 1,
-        exp: 0,
       },
     })
 

@@ -49,11 +49,6 @@ model User {
   role      Role     @default(USER)
   isActive  Boolean  @default(true)
 
-  /* Game fields (เตรียมไว้ใช้ต่อ) */
-  level     Int      @default(1)
-  exp       Int      @default(0)
-  planetId  String?  // ดาวปัจจุบัน
-
   accounts  Account[]
   auditLogs AuditLog[]
 }

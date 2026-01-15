@@ -83,9 +83,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           name: user.name,
           image: (user as any).image || null,
           password: user.password,
-          level: user.level,
-          exp: user.exp,
-          planetId: user.planetId,
           createdAt: user.createdAt,
           emailVerified: (user as any).emailVerified || null,
           role: user.role,
@@ -137,27 +134,19 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // When user signs in (first time or returning), add user data to token
       if (user) {
         token.id = user.id
-        // Handle new users from OAuth providers who might not have these fields yet
-        token.level = (user as any).level ?? 1
-        token.exp = (user as any).exp ?? 0
-        token.planetId = (user as any).planetId ?? null
         token.role = (user as any).role ?? "USER"
         token.isActive = (user as any).isActive ?? true
         // Store the image from OAuth provider
         token.picture = user.image || (profile as any)?.picture || (profile as any)?.image
       }
-      
-      // If user is signing in with OAuth and doesn't have game fields in DB yet,
-      // fetch them from database to ensure we have the latest values
+
+      // If user is signing in with OAuth, fetch latest data from database
       if (account && token.id) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { level: true, exp: true, planetId: true, image: true, role: true, isActive: true }
+          select: { image: true, role: true, isActive: true }
         })
         if (dbUser) {
-          token.level = dbUser.level
-          token.exp = dbUser.exp
-          token.planetId = dbUser.planetId
           token.role = dbUser.role
           token.isActive = dbUser.isActive
           // Use DB image if exists, otherwise use the OAuth image
@@ -166,15 +155,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           }
         }
       }
-      
+
       return token
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string
-        session.user.level = (token.level as number) ?? 1
-        session.user.exp = (token.exp as number) ?? 0
-        session.user.planetId = token.planetId as string | null
         session.user.role = token.role as any
         session.user.isActive = token.isActive as boolean
         // Set the user image from the token (OAuth image or DB image)

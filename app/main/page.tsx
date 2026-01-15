@@ -55,29 +55,6 @@ export default async function MainPage() {
                         Welcome, {session.user.name || session.user.email}!
                     </h2>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6 text-center">
-                            <div className="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">
-                                {session.user.level}
-                            </div>
-                            <div className="text-gray-600 dark:text-gray-300">Level</div>
-                        </div>
-
-                        <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-6 text-center">
-                            <div className="text-4xl font-bold text-green-600 dark:text-green-400 mb-2">
-                                {session.user.exp}
-                            </div>
-                            <div className="text-gray-600 dark:text-gray-300">Experience Points</div>
-                        </div>
-
-                        <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-6 text-center">
-                            <div className="text-4xl font-bold text-purple-600 dark:text-purple-400 mb-2">
-                                {session.user.planetId || "None"}
-                            </div>
-                            <div className="text-gray-600 dark:text-gray-300">Current Planet</div>
-                        </div>
-                    </div>
-
                     <div className="border-t border-gray-200 dark:border-slate-700 pt-6">
                         <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-4">Account Details</h3>
                         <div className="space-y-2 text-gray-600 dark:text-gray-300">
