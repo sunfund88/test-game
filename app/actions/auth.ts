@@ -114,7 +114,7 @@ export async function login(prevState: any, formData: FormData) {
   // Rate limiting
   const rateLimitResult = await rateLimit(`login:${email}`, 5, 10000) // 5 attempts per 10 seconds
   if (!rateLimitResult.success) {
-    return { error: "Too many login attempts. Please try again later." }
+    return { error: "Too many login attempts. Please try again later. " }
   }
 
   try {
