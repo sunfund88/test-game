@@ -1,5 +1,5 @@
 import NextAuth from "next-auth"
-import { Role } from "@prisma/client"
+import { Role, MemTier } from "@prisma/client"
 
 declare module "next-auth" {
   interface Session {
@@ -10,6 +10,8 @@ declare module "next-auth" {
       image?: string | null
       role: Role
       isActive: boolean
+      memTier: MemTier
+      memExpire?: Date | null
     }
   }
 
@@ -23,6 +25,8 @@ declare module "next-auth" {
     emailVerified?: Date | null
     role: Role
     isActive: boolean
+    memTier: MemTier
+    memExpire?: Date | null
   }
 }
 
@@ -32,5 +36,7 @@ declare module "next-auth/jwt" {
     picture?: string | null
     role: Role
     isActive: boolean
+    memTier: MemTier
+    memExpire?: Date | null
   }
 }

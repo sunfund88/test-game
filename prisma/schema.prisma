@@ -14,6 +14,13 @@ enum Role {
   USER
 }
 
+enum MemTier {
+  FREE
+  BASIC
+  PREMIUM
+  VIP
+}
+
 /* ===== NextAuth Required Tables ===== */
 
 model Account {
@@ -48,6 +55,8 @@ model User {
   createdAt DateTime @default(now())
   role      Role     @default(USER)
   isActive  Boolean  @default(true)
+  memTier   MemTier  @default(FREE)
+  memExpire DateTime?
 
   accounts  Account[]
   auditLogs AuditLog[]

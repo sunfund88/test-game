@@ -76,7 +76,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return null
         }
 
-        // Return user with all required properties including image
+        // Return user with all required properties including image and membership
+        // Use default values for new fields in case they're NULL for existing users
         return {
           id: user.id,
           email: user.email,
@@ -87,6 +88,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           emailVerified: (user as any).emailVerified || null,
           role: user.role,
           isActive: user.isActive,
+          memTier: (user as any).memTier ?? "FREE",
+          memExpire: (user as any).memExpire ?? null,
         }
       },
     }),
@@ -136,6 +139,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.id = user.id
         token.role = (user as any).role ?? "USER"
         token.isActive = (user as any).isActive ?? true
+        token.memTier = (user as any).memTier ?? "FREE"
+        token.memExpire = (user as any).memExpire ?? null
         // Store the image from OAuth provider
         token.picture = user.image || (profile as any)?.picture || (profile as any)?.image
       }
@@ -144,11 +149,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (account && token.id) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { image: true, role: true, isActive: true }
+          select: { image: true, role: true, isActive: true, memTier: true, memExpire: true }
         })
         if (dbUser) {
           token.role = dbUser.role
           token.isActive = dbUser.isActive
+          token.memTier = dbUser.memTier
+          token.memExpire = dbUser.memExpire
           // Use DB image if exists, otherwise use the OAuth image
           if (dbUser.image) {
             token.picture = dbUser.image
@@ -163,6 +170,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.id = token.id as string
         session.user.role = token.role as any
         session.user.isActive = token.isActive as boolean
+        session.user.memTier = token.memTier as any
+        session.user.memExpire = token.memExpire as Date | null
         // Set the user image from the token (OAuth image or DB image)
         session.user.image = (token.picture as string | undefined) || session.user.image
       }
@@ -171,7 +180,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (token.id) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { image: true, role: true, isActive: true }
+          select: { image: true, role: true, isActive: true, memTier: true, memExpire: true }
         })
         if (dbUser) {
           if (dbUser.image) {
@@ -179,6 +188,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           }
           session.user.role = dbUser.role
           session.user.isActive = dbUser.isActive
+          session.user.memTier = dbUser.memTier
+          session.user.memExpire = dbUser.memExpire
         }
       }
       
