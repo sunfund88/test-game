@@ -13,6 +13,7 @@ interface EditUserButtonProps {
         isActive: boolean
         memTier: any
         memExpire: Date | null
+        createdAt: Date
     }
     currentUserId: string
     currentUserRole: Role
@@ -21,9 +22,9 @@ interface EditUserButtonProps {
 export function EditUserButton({ user, currentUserId, currentUserRole }: EditUserButtonProps) {
     const [isOpen, setIsOpen] = React.useState(false)
 
-    // MODERATOR cannot edit ADMIN
-    // Users cannot edit their own account
-    const canEdit = !(currentUserRole === Role.MODERATOR && user.role === Role.ADMIN) && user.id !== currentUserId
+    // MODERATOR cannot edit ADMIN or other MODERATOR
+    // Users cannot edit their own account (except ADMIN)
+    const canEdit = !(currentUserRole === Role.MODERATOR && (user.role === Role.ADMIN || user.role === Role.MODERATOR)) && (user.id !== currentUserId || currentUserRole === Role.ADMIN)
 
     const handleUpdate = async (userId: string, formData: FormData) => {
         const { updateUser } = await import("../actions/manage")

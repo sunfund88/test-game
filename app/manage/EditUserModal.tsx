@@ -12,6 +12,7 @@ interface EditUserModalProps {
         isActive: boolean
         memTier: MemTier
         memExpire: Date | null
+        createdAt: Date
     }
     currentUserId: string
     currentUserRole: Role
@@ -26,6 +27,10 @@ export function EditUserModal({ user, currentUserId, currentUserRole, onClose, o
     const canEditRole = currentUserRole === Role.ADMIN
     const isCurrentUser = user.id === currentUserId
     const isModeratorEditingAdmin = currentUserRole === Role.MODERATOR && user.role === Role.ADMIN
+    const isModeratorEditingModerator = currentUserRole === Role.MODERATOR && user.role === Role.MODERATOR
+    const isAdmin = currentUserRole === Role.ADMIN
+    const shouldDisableForCurrentUser = isCurrentUser && !isAdmin
+    const isAdminEditingSelf = isAdmin && isCurrentUser
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -75,6 +80,9 @@ export function EditUserModal({ user, currentUserId, currentUserRole, onClose, o
                         <p className="text-xs text-gray-500 dark:text-gray-400">
                             {user.email || "No Email"}
                         </p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Joined: {new Date(user.createdAt).toLocaleDateString()}
+                        </p>
                     </div>
 
                     {isModeratorEditingAdmin && (
@@ -85,7 +93,15 @@ export function EditUserModal({ user, currentUserId, currentUserRole, onClose, o
                         </div>
                     )}
 
-                    {isCurrentUser && (
+                    {isModeratorEditingModerator && (
+                        <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg">
+                            <p className="text-sm text-red-800 dark:text-red-200">
+                                MODERATOR cannot edit other MODERATOR users.
+                            </p>
+                        </div>
+                    )}
+
+                    {shouldDisableForCurrentUser && (
                         <div className="mb-4 p-3 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-lg">
                             <p className="text-sm text-yellow-800 dark:text-yellow-200">
                                 You cannot modify your own account.
@@ -97,7 +113,7 @@ export function EditUserModal({ user, currentUserId, currentUserRole, onClose, o
                         {/* Hidden userId field */}
                         <input type="hidden" name="userId" value={user.id} />
 
-                        {/* Role - Only ADMIN can edit */}
+                        {/* Role - Only ADMIN can edit, but not when editing themselves */}
                         {canEditRole && (
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -106,13 +122,18 @@ export function EditUserModal({ user, currentUserId, currentUserRole, onClose, o
                                 <select
                                     name="role"
                                     defaultValue={user.role}
-                                    disabled={isCurrentUser}
+                                    disabled={shouldDisableForCurrentUser || isAdminEditingSelf}
                                     className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     <option value={Role.ADMIN}>ADMIN</option>
                                     <option value={Role.MODERATOR}>MODERATOR</option>
                                     <option value={Role.USER}>USER</option>
                                 </select>
+                                {isAdminEditingSelf && (
+                                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                        You cannot change your own role.
+                                    </p>
+                                )}
                             </div>
                         )}
 
@@ -124,7 +145,7 @@ export function EditUserModal({ user, currentUserId, currentUserRole, onClose, o
                             <select
                                 name="isActive"
                                 defaultValue={user.isActive.toString()}
-                                disabled={isCurrentUser}
+                                disabled={shouldDisableForCurrentUser}
                                 className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 <option value="true">Active</option>
@@ -140,7 +161,7 @@ export function EditUserModal({ user, currentUserId, currentUserRole, onClose, o
                             <select
                                 name="memTier"
                                 defaultValue={user.memTier}
-                                disabled={isCurrentUser}
+                                disabled={shouldDisableForCurrentUser}
                                 className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 <option value={MemTier.FREE}>FREE</option>
@@ -159,7 +180,7 @@ export function EditUserModal({ user, currentUserId, currentUserRole, onClose, o
                                 type="date"
                                 name="memExpire"
                                 defaultValue={formatDateForInput(user.memExpire)}
-                                disabled={isCurrentUser}
+                                disabled={shouldDisableForCurrentUser}
                                 className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
                             />
                             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -188,7 +209,7 @@ export function EditUserModal({ user, currentUserId, currentUserRole, onClose, o
                             </button>
                             <button
                                 type="submit"
-                                disabled={isSubmitting || isCurrentUser || isModeratorEditingAdmin}
+                                disabled={isSubmitting || shouldDisableForCurrentUser || isModeratorEditingAdmin || isModeratorEditingModerator}
                                 className="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {isSubmitting ? "Saving..." : "Save Changes"}

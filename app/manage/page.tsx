@@ -118,9 +118,6 @@ export default async function ManagePage() {
                                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                                         Membership
                                     </th>
-                                    <th className="hidden sm:table-cell px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                                        Joined
-                                    </th>
                                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                                         Actions
                                     </th>
@@ -181,9 +178,6 @@ export default async function ManagePage() {
                                                     Exp: {new Date(user.memExpire).toLocaleDateString()}
                                                 </div>
                                             )}
-                                        </td>
-                                        <td className="hidden sm:table-cell px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
-                                            {new Date(user.createdAt).toLocaleDateString()}
                                         </td>
                                         <td className="px-4 py-3 text-sm">
                                             <EditUserButton

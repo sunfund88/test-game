@@ -58,14 +58,14 @@ export async function updateUser(prevState: any, formData: FormData) {
     return { error: "User not found" }
   }
 
-  // Prevent users from modifying themselves
-  if (userId === session.user.id) {
+  // Prevent non-ADMIN users from modifying themselves
+  if (userId === session.user.id && currentUserRole !== Role.ADMIN) {
     return { error: "Cannot modify your own account" }
   }
 
-  // MODERATOR cannot edit ADMIN
-  if (currentUserRole === Role.MODERATOR && targetUser.role === Role.ADMIN) {
-    return { error: "MODERATOR cannot edit ADMIN users" }
+  // MODERATOR cannot edit ADMIN or other MODERATOR
+  if (currentUserRole === Role.MODERATOR && (targetUser.role === Role.ADMIN || targetUser.role === Role.MODERATOR)) {
+    return { error: "MODERATOR cannot edit ADMIN or other MODERATOR users" }
   }
 
   // Build update data object based on role permissions
