@@ -33,7 +33,7 @@ export function ImageSelector({ accountImages, currentImage }: ImageSelectorProp
             <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">
                 Select Profile Image from Linked Accounts
             </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <div className="flex gap-2">
                 {accountImages.map((accountImage) => (
                     <form key={accountImage.id} action={formAction}>
                         <input type="hidden" name="image" value={accountImage.image} />

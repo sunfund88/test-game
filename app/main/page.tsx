@@ -1,6 +1,4 @@
 import { auth } from "@/auth"
-import { logout } from "@/app/actions/auth"
-import { ThemeToggle } from "@/components/ThemeToggle"
 
 export default async function MainPage() {
     const session = await auth()
@@ -24,31 +22,6 @@ export default async function MainPage() {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800">
-            <nav className="bg-white dark:bg-slate-800 shadow-sm border-b border-gray-200 dark:border-slate-700">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between h-16 items-center">
-                        <h1 className="text-xl font-bold text-gray-800 dark:text-white">New App</h1>
-                        <div className="flex items-center gap-4">
-                            <ThemeToggle />
-                            <a
-                                href="/settings"
-                                className="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition"
-                            >
-                                {session.user.name || session.user.email}
-                            </a>
-                            <form action={logout}>
-                                <button
-                                    type="submit"
-                                    className="bg-red-500 dark:bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-600 dark:hover:bg-red-700 transition"
-                                >
-                                    Sign Out
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </nav>
-
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl p-8">
                     <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-6">

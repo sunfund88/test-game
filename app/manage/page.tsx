@@ -3,7 +3,28 @@ import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { Role } from "@prisma/client"
 import { EditUserButton } from "./EditUserButton"
-import { ThemeToggle } from "@/components/ThemeToggle"
+import Image from 'next/image'
+
+/**
+ * Helper function to determine if an image URL is cross-origin
+ * Returns true if the image is hosted on a different domain or uses an external service
+ */
+function isCrossOriginImage(imageUrl: string | null | undefined): boolean {
+    if (!imageUrl) {
+        return false
+    }
+
+    // Check for common external OAuth provider image patterns
+    const externalPatterns = [
+        /https?:\/\/(www\.)?(google|facebook|github|twitter|x\.com|linkedin|discord)\.com/i,
+        /https?:\/\/lh3\.googleusercontent\.com/i,
+        /https?:\/\/graph\.facebook\.com/i,
+        /https?:\/\/avatars\.githubusercontent\.com/i,
+        /https?:\/\/pbs\.twimg\.com/i,
+    ]
+
+    return externalPatterns.some((pattern) => pattern.test(imageUrl))
+}
 
 export default async function ManagePage() {
     const session = await auth()
@@ -37,33 +58,6 @@ export default async function ManagePage() {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800">
-            <nav className="bg-white dark:bg-slate-800 shadow-sm border-b border-gray-200 dark:border-slate-700">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between h-16 items-center">
-                        <a
-                            href="/"
-                            className="text-xl font-bold text-gray-800 dark:text-white hover:text-gray-600 dark:hover:text-gray-300 transition"
-                        >
-                            New App
-                        </a>
-                        <div className="flex items-center gap-4">
-                            <ThemeToggle />
-                            <span className="text-gray-600 dark:text-gray-300">
-                                {session.user.name || session.user.email}
-                            </span>
-                            <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${session.user.role === Role.ADMIN
-                                ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200'
-                                : session.user.role === Role.MODERATOR
-                                    ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
-                                    : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
-                                }`}>
-                                {session.user.role}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </nav>
-
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <a
                     href="/settings"
@@ -137,11 +131,17 @@ export default async function ManagePage() {
                                     <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-slate-700 transition">
                                         <td className="px-4 py-3">
                                             <div className="flex items-center">
-                                                <div className="flex-shrink-0 h-10 w-10">
-                                                    <img
-                                                        src={user.image || "/default-avatar.png"}
+                                                <div className="shrink-0 h-10 w-10">
+                                                    <Image
+                                                        src={user.image || "/default-avatar.svg"}
                                                         alt="Profile"
+                                                        width={40}
+                                                        height={40}
                                                         className="h-10 w-10 rounded-full object-cover"
+                                                        {...(isCrossOriginImage(user.image) && {
+                                                            crossOrigin: "anonymous",
+                                                        })}
+                                                        unoptimized={!user.image}
                                                     />
                                                 </div>
                                                 <div className="ml-3 min-w-0">
